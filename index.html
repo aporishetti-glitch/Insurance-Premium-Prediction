@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Insurance Premium Predictor</title>
+<style>
+  body { font-family: Arial, sans-serif; background: linear-gradient(135deg,#0f766e,#14b8a6); margin:0; padding:30px; }
+  .card { max-width: 480px; margin: auto; background: #fff; padding: 30px; border-radius: 14px; box-shadow: 0 8px 25px rgba(0,0,0,.2); }
+  h1 { font-size: 22px; color:#0f766e; margin-top:0; }
+  label { display:block; margin-top:14px; font-weight:bold; font-size:14px; }
+  input, select { width:100%; padding:10px; margin-top:6px; border:1px solid #ccc; border-radius:8px; box-sizing:border-box; font-size:15px; }
+  button { width:100%; margin-top:22px; padding:12px; background:#0f766e; color:#fff; border:none; border-radius:8px; font-size:16px; cursor:pointer; }
+  button:hover { background:#115e59; }
+  .result { margin-top:22px; padding:16px; background:#ecfdf5; border-left:5px solid #0f766e; border-radius:8px; font-size:20px; }
+  .error { margin-top:18px; color:#b91c1c; }
+  .info { margin-top:20px; font-size:12px; color:#555; text-align:center; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>AI-Based Insurance Premium Cost Prediction</h1>
+  <form method="post">
+    <label>Age</label>
+    <input type="number" name="age" min="18" max="100" value="{{ form.age }}" required>
+
+    <label>Sex</label>
+    <select name="sex">
+      <option value="male" {% if form.sex == 'male' %}selected{% endif %}>Male</option>
+      <option value="female" {% if form.sex == 'female' %}selected{% endif %}>Female</option>
+    </select>
+
+    <label>BMI</label>
+    <input type="number" step="0.1" name="bmi" min="10" max="60" value="{{ form.bmi }}" required>
+
+    <label>Number of Children</label>
+    <input type="number" name="children" min="0" max="10" value="{{ form.children }}" required>
+
+    <label>Smoker</label>
+    <select name="smoker">
+      <option value="no" {% if form.smoker == 'no' %}selected{% endif %}>No</option>
+      <option value="yes" {% if form.smoker == 'yes' %}selected{% endif %}>Yes</option>
+    </select>
+
+    <label>Region</label>
+    <select name="region">
+      {% for r in ['northeast','northwest','southeast','southwest'] %}
+      <option value="{{ r }}" {% if form.region == r %}selected{% endif %}>{{ r.capitalize() }}</option>
+      {% endfor %}
+    </select>
+
+    <button type="submit">Predict Premium</button>
+  </form>
+
+  {% if prediction %}
+  <div class="result">Predicted Premium: <b>${{ "{:,.2f}".format(prediction) }}</b></div>
+  {% endif %}
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+
+  <div class="info">Model: {{ info.best_model }} | R&sup2; = {{ "%.3f"|format(info.r2) }}</div>
+</div>
+</body>
+</html>
